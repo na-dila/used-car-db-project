@@ -1,0 +1,18 @@
+# Python 虚拟环境
+venv/
+**/venv/
+__pycache__/
+*.pyc
+
+# 数据库文件与备份
+*.mdf
+*.ldf
+*.bak
+
+# 编译产物
+*.class
+
+# 系统/临时文件
+Thumbs.db
+.DS_Store
+*.log
