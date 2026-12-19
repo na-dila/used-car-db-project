@@ -16,3 +16,16 @@ __pycache__/
 Thumbs.db
 .DS_Store
 *.log
+
+# 采集中间产物（可由脚本重新生成）
+crawl/*.csv
+
+# 以下为本地归档，不纳入公开仓库：
+# 含姓名/学号/本机路径的说明书原件（脱敏后再单独放入 docs/）
+docs/_private/
+# 原始销售记录练习数据
+data/
+# Java 前台旧版本地备份（仓库口径以 SQL Server + Python 链路为准）
+frontend/
+# 早期草稿 SQL 备份（可复现版本见 sql/used_car_db_all.sql）
+sql/source/

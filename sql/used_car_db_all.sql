@@ -159,9 +159,11 @@ AS
 BEGIN
     BEGIN TRANSACTION
     BEGIN TRY
-        -- 插入订单记录
-        INSERT INTO Orders (order_id, order_date, deal_price, car_id)
-        VALUES (@OrderId, GETDATE(), @DealPrice, @CarId)
+        -- 插入订单记录（关联车辆、客户、销售，记录支付方式与成交状态）
+        INSERT INTO Orders (order_id, order_date, deal_price, pay_method, order_status,
+                            car_id, customer_id, staff_id)
+        VALUES (@OrderId, GETDATE(), @DealPrice, @PaymentMethod, '已成交',
+                @CarId, @CustomerId, @StaffId)
 
         -- 更新车辆状态为已售
         UPDATE Car

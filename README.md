@@ -20,9 +20,11 @@ used-car-db-project/
 │  ├─ crawl_demo.py             # 1. 抓取公开练习站，生成 raw_books.csv
 │  ├─ clean_to_car.py           # 2. 清洗并映射二手车字段，生成 clean_cars.csv
 │  └─ import_to_sqlserver.py     # 3. 写入暂存表校验后合并入正式表 Car
-├─ docs/                        # 课程设计说明书（脱敏后归档，可选）
+├─ docs/                        # 技术文档与说明（含身份的说明书原件在 docs/_private，不入库）
 └─ screenshots/                 # 运行与查询结果截图（可选）
 ```
+
+> 本地另有 `data/`（原始销售记录）、`frontend/`（Java 前台旧版本地备份）、`sql/source/`（早期草稿 SQL）、`docs/_private/`（含姓名/学号/本机路径的原件），均已在 `.gitignore` 中排除，不纳入公开仓库。
 
 ## 数据库设计
 
@@ -49,7 +51,7 @@ used-car-db-project/
 - **存储过程**：
   - `P_SearchCarByBrand`：按品牌模糊搜索在库车辆，按价格排序
   - `P_StatisticsSalesByDate`：按日期段统计订单数、总成交额、均价、最高价、最低价
-  - `P_SellCar`：成交下单（事务：插订单 + 车辆置已售，失败回滚）
+  - `P_SellCar`：成交下单（事务：写入订单并关联车辆、客户、销售与支付方式，车辆置已售；任意一步失败整体回滚）
 - **唯一约束**：`UQ_Cus_Phone`（客户电话唯一）、`UQ_Order_Car`（一辆车对应一个订单）
 - **CHECK 约束**：`CK_Car_Price`（价格 > 0）、`CK_Car_Mileage`（里程 ≥ 0）、`CK_Order_Price`（成交价 > 0）
 
