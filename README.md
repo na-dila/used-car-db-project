@@ -47,9 +47,9 @@ used-car-db-project/
 - **视图**：`V_CarSalesDetail`（车辆销售明细）、`V_SalesPerf`（销售人员业绩）
 - **索引**：`IX_Car_BrandModel(Car.brand, model)`、`IX_Orders_Date(Orders.order_date)`
 - **存储过程**：
-  - `P_SearchCar`：按品牌模糊搜索在库车辆
-  - `P_SaleStat`：按时间段统计订单数、总成交额、均价
-  - `P_CarSell`：成交下单（事务：插订单 + 车辆置已售，失败回滚）
+  - `P_SearchCarByBrand`：按品牌模糊搜索在库车辆，按价格排序
+  - `P_StatisticsSalesByDate`：按日期段统计订单数、总成交额、均价、最高价、最低价
+  - `P_SellCar`：成交下单（事务：插订单 + 车辆置已售，失败回滚）
 - **唯一约束**：`UQ_Cus_Phone`（客户电话唯一）、`UQ_Order_Car`（一辆车对应一个订单）
 - **CHECK 约束**：`CK_Car_Price`（价格 > 0）、`CK_Car_Mileage`（里程 ≥ 0）、`CK_Order_Price`（成交价 > 0）
 

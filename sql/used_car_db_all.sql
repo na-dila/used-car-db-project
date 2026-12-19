@@ -115,50 +115,65 @@ GO
 CREATE NONCLUSTERED INDEX IX_Orders_Date ON Orders(order_date);
 GO
 
--- 10. 存储过程：按品牌模糊搜索在库车辆
-CREATE PROC P_SearchCar
-@brand_key VARCHAR(50)
+-- 10. 存储过程：按品牌模糊搜索在库车辆（按价格排序）
+CREATE PROCEDURE P_SearchCarByBrand
+@BrandKeyword VARCHAR(50)
 AS
 BEGIN
-    SELECT car_id, brand, model, price, car_status
+    SELECT
+        car_id, brand, model, color, register_date, mileage, price, car_status
     FROM Car
-    WHERE brand LIKE '%' + @brand_key + '%' AND car_status = '在库';
+    WHERE brand LIKE '%' + @BrandKeyword + '%'
+      AND car_status = '在库'
+    ORDER BY price
 END
 GO
 
--- 11. 存储过程：按时间段统计订单数、总成交额、均价
-CREATE PROC P_SaleStat
-@start DATETIME, @end DATETIME
+-- 11. 存储过程：按日期段统计订单数、总成交额、均价、最高价、最低价
+CREATE PROCEDURE P_StatisticsSalesByDate
+@StartDate DATETIME,
+@EndDate DATETIME
 AS
 BEGIN
-    SELECT COUNT(order_id)        AS 订单数,
-           SUM(deal_price)        AS 总成交额,
-           AVG(deal_price)        AS 均价
+    SET NOCOUNT ON;
+    SELECT
+        COUNT(order_id)  AS total_orders,
+        SUM(deal_price)  AS total_amount,
+        AVG(deal_price)  AS avg_price,
+        MAX(deal_price)  AS max_price,
+        MIN(deal_price)  AS min_price
     FROM Orders
-    WHERE order_date BETWEEN @start AND @end;
+    WHERE order_date BETWEEN @StartDate AND @EndDate
 END
 GO
 
 -- 12. 存储过程：成交下单（事务：插入订单 + 车辆置为已售，任意一步失败回滚）
-CREATE PROC P_CarSell
-@oid CHAR(10), @cid CHAR(10), @cuid CHAR(10), @sid CHAR(10),
-@price DECIMAL(10,2), @pay VARCHAR(20)
+CREATE PROCEDURE P_SellCar
+@OrderId CHAR(12),
+@CarId CHAR(10),
+@CustomerId CHAR(10),
+@StaffId CHAR(10),
+@DealPrice DECIMAL(10,2),
+@PaymentMethod VARCHAR(20)
 AS
 BEGIN
     BEGIN TRANSACTION
     BEGIN TRY
-        INSERT INTO Orders(order_id, order_date, deal_price, pay_method, order_status,
-                           car_id, customer_id, staff_id)
-        VALUES(@oid, GETDATE(), @price, @pay, '已成交', @cid, @cuid, @sid);
+        -- 插入订单记录
+        INSERT INTO Orders (order_id, order_date, deal_price, car_id)
+        VALUES (@OrderId, GETDATE(), @DealPrice, @CarId)
 
-        UPDATE Car SET car_status = '已售' WHERE car_id = @cid;
+        -- 更新车辆状态为已售
+        UPDATE Car
+        SET car_status = '已售'
+        WHERE car_id = @CarId
 
-        COMMIT TRANSACTION;
-        PRINT '销售成功';
+        COMMIT TRANSACTION
+        SELECT '销售成功' AS result
     END TRY
     BEGIN CATCH
-        ROLLBACK TRANSACTION;
-        PRINT ERROR_MESSAGE();
+        ROLLBACK TRANSACTION
+        SELECT ERROR_MESSAGE() AS error_info
     END CATCH
 END
 GO
